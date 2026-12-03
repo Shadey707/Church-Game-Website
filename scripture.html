@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctrinal Mastery</title>
+    <link rel="stylesheet" href="scriptures.css">
+</head>
+<body>
+
+    <header>
+        <h1>Doctrinal Mastery</h1>
+        <p>Learn it. Know it. Live it.</p>
+    </header>
+
+    <main id="game-container">
+        <section id="main-menu">
+            <h2>Welcome to Doctrinal Mastery!</h2>
+            <p>Choose how you would like to study today.</p>
+
+            <button id="start-study">Start Studying</button>
+            <button id="my-progress">My Progress</button>
+            <button id="my-collection">My Collection</button>
+        </section>
+        <section id="progress-screen" hidden>
+            <h2>My Progress</h2>
+            <p>See how many scriptures you've studied.</p>
+
+            <div id="progress-summary"></div>
+
+            <button id="back-from-progress">Back to Menu</button>
+        </section>
+
+        
+<section id="collection-menu" hidden>
+    <h2>Choose a Collection</h2>
+    <p>Select which scriptures you want to study.</p>
+
+    <div id="collection-options"></div>
+
+    <button id="back-to-menu">Back</button>
+</section>
+
+<section id="study-menu" hidden>
+    <h2 id="selected-collection-title">Study Collection</h2>
+    <p>How would you like to practice?</p>
+
+    <div id="study-options">
+        <button data-mode="memorize">Memorize</button>
+        <button data-mode="quiz">Quiz Yourself</button>
+        <button data-mode="match">Match It</button>
+        <button data-mode="apply">Apply It</button>
+        <button data-mode="review">Review</button>
+        <button data-mode="mastery">Mastery Test</button>
+    </div>
+
+    <button id="back-to-collections">Back to Collections</button>
+</section>
+
+<section id="study-card-screen" hidden>
+    <h2>Study Your Scripture</h2>
+    <div id="memorization-difficulty">
+        <h3>Choose Your Difficulty</h3>
+
+        <button data-difficulty="easy">Easy</button>
+        <button data-difficulty="medium">Medium</button>
+        <button data-difficulty="hard">Hard</button>
+        <button data-difficulty="progressive">Progressive</button>
+    </div>
+
+    <div class="study-card">
+        <p class="card-label">SCRIPTURE REFERENCE</p>
+        <h3 id="scripture-reference">Alma 32:21</h3>
+        <p id="scripture-counter">1 of 2</p>
+        <div class="progress-container">
+        <div id="scripture-progress-bar"></div>
+        </div>
+
+        <p class="card-label">SCRIPTURE TEXT</p>
+        <p id="scripture-text">
+            Sample scripture text will appear here.
+        </p>
+
+        <div class="card-divider"></div>
+
+        <p class="card-label">DOCTRINAL TOPIC</p>
+        <p id="doctrinal-topic">Faith in Jesus Christ</p>
+
+        <p class="card-label">WHAT DOES IT MEAN?</p>
+        <p id="scripture-explanation">
+            This section explains the meaning of the scripture.
+        </p>
+
+        <p class="card-label">KEY WORDS</p>
+        <p id="key-words">Faith, knowledge, belief</p>
+
+        <p class="card-label">REAL-LIFE APPLICATION</p>
+        <p id="scripture-application">
+            This section shows how the teaching can be used in everyday life.
+        </p>
+
+        <p class="card-label">REFLECTION QUESTION</p>
+        <p id="reflection-question">
+            How can you demonstrate faith today?
+        </p>
+    </div>
+
+    <button id="random-scripture">Random Scripture</button>
+    <div id="memorization-activity">
+    <h3>Practice From Memory</h3>
+
+    <p id="memorization-instructions">
+        Choose a difficulty above to begin practicing.
+    </p>
+
+    <div id="memorization-challenge"></div>
+
+    <textarea
+        id="memorization-answer"
+        placeholder="Type your answer here..."
+        rows="4"
+    ></textarea>
+
+    <div class="memorization-buttons">
+        <button id="check-answer">Check Answer</button>
+        <button id="get-hint">Get Hint</button>
+        <button id="show-answer">Show Answer</button>
+    </div>
+
+    <p id="memorization-feedback"></p>
+</div>
+    <div class="card-actions">
+        <button id="previous-scripture">Previous</button>
+        <button id="next-scripture">Next</button>
+        <button id="mark-studied">Mark as Studied</button>
+        <button id="back-to-study-menu">Back</button>
+    </div>
+</section>
+
+    </main>
+
+    <script src="scriptures.js"></script>
+</body>
+</html>
