@@ -51,6 +51,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const checkAnswerButton = document.getElementById("check-answer");
     const getHintButton = document.getElementById("get-hint");
     const showAnswerButton = document.getElementById("show-answer");
+
+    // Quiz elements
+    const quizScreen = document.getElementById("quiz-screen");
+    const quizCounter = document.getElementById("quiz-counter");
+    const quizQuestion = document.getElementById("quiz-question");
+    const quizOptions = document.getElementById("quiz-options");
+    const quizFeedback = document.getElementById("quiz-feedback");
+
+    const nextQuizQuestionButton = document.getElementById("next-quiz-question");
+    const backFromQuizButton = document.getElementById("back-from-quiz");
     // =========================
     // SCRIPTURE DATA
     // =========================
@@ -488,6 +498,11 @@ scripturePassages.forEach(passage => {
     let selectedDifficulty = "easy";
     let hiddenWords = [];
     let shownHints = [];
+    // Quiz tracking
+    let quizQuestions = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
 
     // =========================
     // DISPLAY SCRIPTURE
@@ -596,7 +611,74 @@ function generateMemorizationChallenge(passage) {
     memorizationInstructions.textContent =
         `Difficulty: ${selectedDifficulty.charAt(0).toUpperCase() + selectedDifficulty.slice(1)}. Fill in the missing words in order.`;
 }
+// Generate quiz questions
+function generateQuizQuestions() {
+    quizQuestions = availablePassages.map(passage => {
+        const wrongAnswers = availablePassages
+            .filter(other => other.id !== passage.id)
+            .sort(() => Math.random() - 0.5)
+            .slice(0, 3)
+            .map(other => other.reference);
 
+        const options = [
+            passage.reference,
+            ...wrongAnswers
+        ].sort(() => Math.random() - 0.5);
+
+        return {
+            question: passage.keyPhrase,
+            answer: passage.reference,
+            options: options
+        };
+    });
+
+    quizQuestions.sort(() => Math.random() - 0.5);
+    currentQuizIndex = 0;
+    quizScore = 0;
+    quizAnswered = false;
+}
+
+// Display the current quiz question
+function displayQuizQuestion() {
+    const currentQuestion = quizQuestions[currentQuizIndex];
+
+    if (!currentQuestion) return;
+
+    quizCounter.textContent =
+        `Question ${currentQuizIndex + 1} of ${quizQuestions.length}`;
+
+    quizQuestion.textContent = currentQuestion.question;
+
+    quizOptions.innerHTML = "";
+    quizFeedback.textContent = "";
+    quizAnswered = false;
+
+    currentQuestion.options.forEach(option => {
+        const button = document.createElement("button");
+
+        button.textContent = option;
+
+        button.addEventListener("click", () => {
+            if (quizAnswered) return;
+
+            quizAnswered = true;
+
+            if (option === currentQuestion.answer) {
+                quizScore++;
+                quizFeedback.textContent = "Correct! Great job!";
+            } else {
+                quizFeedback.textContent =
+                    `Not quite! The correct answer is ${currentQuestion.answer}.`;
+            }
+
+            quizOptions.querySelectorAll("button").forEach(answerButton => {
+                answerButton.disabled = true;
+            });
+        });
+
+        quizOptions.appendChild(button);
+    });
+}
 
 function displayProgress() {
     const studiedScriptures = JSON.parse(
@@ -627,7 +709,8 @@ function displayProgress() {
         collectionMenu,
         studyMenu,
         studyCardScreen,
-        progressScreen
+        progressScreen,
+        quizScreen
     ];
 
     function showScreen(screen) {
@@ -711,6 +794,22 @@ function displayProgress() {
 
                 displayScripture(availablePassages[currentPassageIndex]);
                 showScreen(studyCardScreen);
+
+                        } else if (mode === "quiz") {
+
+                availablePassages = scripturePassages.filter(passage =>
+                    selectedCollection === "All Collections" ||
+                    passage.collection === selectedCollection
+                );
+
+                if (availablePassages.length === 0) {
+                    alert("There are no scripture passages in this collection yet!");
+                    return;
+                }
+
+                generateQuizQuestions();
+                displayQuizQuestion();
+                showScreen(quizScreen);
 
             } else {
                 alert(`You selected ${mode} for ${selectedCollection}!`);
@@ -811,6 +910,24 @@ document.querySelectorAll("[data-difficulty]").forEach(button => {
     generateMemorizationChallenge(availablePassages[currentPassageIndex]);
 });
 
+// Quiz navigation
+nextQuizQuestionButton.addEventListener("click", () => {
+    if (currentQuizIndex < quizQuestions.length - 1) {
+        currentQuizIndex++;
+        displayQuizQuestion();
+    } else {
+        quizQuestion.textContent = "Quiz complete!";
+        quizOptions.innerHTML = "";
+        quizCounter.textContent = `${quizQuestions.length} questions finished`;
+        quizFeedback.textContent =
+            `You scored ${quizScore} out of ${quizQuestions.length}!`;
+    }
+});
+
+backFromQuizButton.addEventListener("click", () => {
+    showScreen(studyMenu);
+});s
+
     // =========================
     // INITIALIZE
     // =========================
@@ -845,6 +962,19 @@ checkAnswerButton.addEventListener("click", () => {
         memorizationFeedback.textContent =
             `You got ${correct} out of ${total} missing words correct. Try again!`;
     }
+});
+
+// Show the complete scripture answer
+showAnswerButton.addEventListener("click", () => {
+    const currentPassage = availablePassages[currentPassageIndex];
+
+    if (!currentPassage) return;
+
+    memorizationChallenge.textContent =
+        currentPassage.fullText || currentPassage.keyPhrase;
+
+    memorizationFeedback.textContent =
+        "Here's the complete scripture!";
 });
 
 // Give a memorization hint
