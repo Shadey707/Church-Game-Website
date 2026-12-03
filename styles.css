@@ -51,19 +51,19 @@ header section .menu-btn {
     width: 32px;
     height: 32px;
     padding: 0;
-    background-color: #386DA8;   
-    color: white;                
-    border: none;                
-    cursor: pointer;             
+    background-color: #386DA8;
+    color: white;
+    border: none;
+    cursor: pointer;
 }
 
 /* Navigation */
 nav {
-    display: none;               
+    display: none;
     margin-top: 8px;
 }
 
-nav.open {                       
+nav.open {
     display: block;
 }
 
@@ -93,11 +93,11 @@ nav a {
     text-align: center;
 }
 
-nav li:hover {                   
+nav li:hover {
     background-color: #FEAD21;
 }
 
-nav li:hover a {                 
+nav li:hover a {
     color: #0B2D57;
 }
 
@@ -112,3 +112,76 @@ footer {
 footer p {
     margin: 0;
 }
+
+/* .cardbank formatting for Creators page starts here */
+.card img {
+    width: 120px;
+    height: 120px;
+}
+
+/* Card bank layout */
+.cardbank {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+
+    /* Allows responsive layouts based on .cardbank's width */
+    container-type: inline-size;
+    container-name: cardbank;
+}
+
+/* Individual cards */
+.card {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 750px;
+
+    padding: 4px;
+    border: 2px solid black;
+    border-radius: 3px;
+
+    /* Default layout: vertically stacked */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+/* Paragraph formatting in the stacked layout */
+.card p {
+    width: 100%;
+    text-align: center;
+}
+
+/* Switch to side-by-side layout when .cardbank is at least 550px wide */
+@container cardbank (min-width: 550px) {
+    .card {
+        display: grid;
+        grid-template-columns: 120px minmax(0, 1fr);
+        grid-template-rows: 120px auto;
+        column-gap: 16px;
+        align-items: start;
+    }
+
+    .card img {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .card h3 {
+        grid-column: 1;
+        grid-row: 2;
+        text-align: center;
+    }
+
+    .card p {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+        width: auto;
+        min-width: 0;
+        text-align: left;
+    }
+}
+
+/* .cardbank formatting for Creators page ends here */
