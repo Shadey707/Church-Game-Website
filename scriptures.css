@@ -230,3 +230,71 @@ button:focus-visible {
     border-radius: 10px;
     transition: width 0.3s ease;
 }
+
+/* Selected matching game buttons */
+#match-screen button.selected {
+    background-color: #FEAD21;
+    color: #0B2D57;
+    border: 2px solid #0B2D57;
+}
+
+/* Matched buttons */
+#match-screen button:disabled {
+    background-color: #D8E7F7;
+    color: #0B2D57;
+    border: 2px solid #386DA8;
+    opacity: 1;
+    cursor: default;
+}
+
+/* Match It layout */
+#match-phrases,
+#match-references {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 15px 0;
+}
+
+#match-screen .study-card {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+}
+
+@media (max-width: 600px) {
+    #match-screen .study-card {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* =========================
+   REVIEW ACTIVITY
+========================= */
+
+#review-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+#review-types button {
+    flex: 1;
+    min-width: 180px;
+}
+
+#review-content {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+#review-content button {
+    text-align: left;
+}
+
+#review-feedback {
+    font-weight: bold;
+    color: #172b49;
+}
