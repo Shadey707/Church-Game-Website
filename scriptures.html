@@ -71,8 +71,84 @@
 
         <button id="next-quiz-question">Next Question</button>
         <button id="back-from-quiz">Back to Study Menu</button>
-    </section>
+        </section>
 
+    <section id="review-screen" hidden>
+    <h2>Review</h2>
+    <p>Choose how you would like to review your scriptures.</p>
+
+    <div id="review-types">
+        <button data-review-type="identify">Identify the Scripture</button>
+        <button data-review-type="complete">Complete the Scripture</button>
+        <button data-review-type="meaning">Remember the Meaning</button>
+    </div>
+
+    <div class="study-card">
+        <p id="review-counter"></p>
+        <h3 id="review-question"></h3>
+        <div id="review-content"></div>
+        <p id="review-feedback"></p>
+    </div>
+
+    <button id="next-review-question">Next Question</button>
+    <button id="back-from-review">Back to Study Menu</button>
+</section>
+
+<section id="mastery-screen" hidden>
+    <h2>Mastery Test</h2>
+    <p>Test what you have learned!</p>
+
+    <div id="mastery-quiz">
+        <p id="mastery-counter"></p>
+
+        <div class="study-card">
+            <h3 id="mastery-question"></h3>
+            <div id="mastery-options"></div>
+            <p id="mastery-feedback"></p>
+        </div>
+
+        <button id="next-mastery-question">Next Question</button>
+    </div>
+
+    <div id="mastery-results" hidden>
+        <h3>Test Complete!</h3>
+        <p id="mastery-score"></p>
+        <button id="retake-mastery-test">Retake Test</button>
+    </div>
+
+    <button id="back-from-mastery">Back to Study Menu</button>
+</section>
+
+    <section id="match-screen" hidden>
+    <h2>Match It</h2>
+
+    <p>Match each key phrase with its scripture reference.</p>
+
+    <div class="study-card">
+        <div id="match-phrases"></div>
+        <div id="match-references"></div>
+        <p id="match-feedback"></p>
+    </div>
+
+    <button id="back-from-match">Back to Study Menu</button>
+    </section>
+    <section id="apply-screen" hidden>
+    <h2>Apply It</h2>
+    <p>Think about how this scripture applies to your life.</p>
+
+    <div class="study-card">
+        <h3 id="apply-reference"></h3>
+        <p id="apply-scripture"></p>
+        <h3>How can you apply this scripture?</h3>
+        <p id="apply-scenario"></p>
+        <p id="apply-question"></p>
+        <button id="show-application">Show Suggested Application</button>
+        <p id="apply-feedback"></p>
+        <button id="next-application">Next Scripture</button>
+    </div>
+
+    <button id="back-from-apply">Back to Study Menu</button>
+</section>
 <section id="study-card-screen" hidden>
     <h2>Study Your Scripture</h2>
     <div id="memorization-difficulty">
