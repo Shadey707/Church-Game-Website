@@ -2,22 +2,32 @@ function loadGame(url) {
     document.querySelector(".game-frame iframe").src = url;
 }
 
+let gameFrameObserver;
+
 function resizeGameFrame() {
     const iframe = document.querySelector(".game-frame iframe");
-
     const innerDocument = iframe.contentDocument;
 
+    // Disconnect the previous observer.
+    if (gameFrameObserver) {
+        gameFrameObserver.disconnect();
+    }
+
     function updateHeight() {
-        iframe.style.height =
-            innerDocument.documentElement.scrollHeight + "px";
+        // Reset height so the iframe can shrink as well as grow.
+        iframe.style.height = "auto";
+
+        const height = innerDocument.documentElement.scrollHeight;
+
+        iframe.style.height = height + "px";
     }
 
     // Set the initial height.
     updateHeight();
 
     // Keep the height synchronized with content changes.
-    const observer = new ResizeObserver(updateHeight);
-    observer.observe(innerDocument.documentElement);
+    gameFrameObserver = new ResizeObserver(updateHeight);
+    gameFrameObserver.observe(innerDocument.documentElement);
 }
 
 const iframe = document.querySelector(".game-frame iframe");
