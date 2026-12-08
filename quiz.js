@@ -1,150 +1,323 @@
 
 /* =========================
-   SCRIPTURE PROGRESS
+   SCRIPTURE QUIZ
 ========================= */
 
-document.addEventListener("DOMContentLoaded", () => {
+function initializeQuiz() {
+
+    if (window.ScriptureQuiz) return;
 
     // =========================
     // ELEMENTS
     // =========================
 
-    const progressSummary = document.getElementById("progress-summary");
+    const quizScreen = document.getElementById("quiz-screen");
+    const studyMenu = document.getElementById("study-menu");
 
-    const myProgressButton = document.getElementById("my-progress");
+    const quizQuestion = document.getElementById("quiz-question");
+    const quizOptions = document.getElementById("quiz-options");
+    const quizFeedback = document.getElementById("quiz-feedback");
+    const quizCounter = document.getElementById("quiz-counter");
 
-    const backFromProgressButton = document.getElementById("back-from-progress");
-    const resetProgressButton = document.getElementById("reset-progress");
-
-    const mainMenu = document.getElementById("main-menu");
-    const progressScreen = document.getElementById("progress-screen");
+    const nextQuizQuestionButton = document.getElementById("next-quiz-question");
+    const backFromQuizButton = document.getElementById("back-from-quiz");
 
 
     // =========================
-    // GET STUDIED SCRIPTURES
+    // STATE
     // =========================
 
-    function getStudiedScriptures() {
-        return JSON.parse(
-            localStorage.getItem("studiedScriptures")
-        ) || [];
+    let quizPassages = [];
+    let quizQuestions = [];
+    let currentQuizIndex = 0;
+    let quizScore = 0;
+    let quizAnswered = false;
+    let missedQuestions = [];
+    const quizMissed = document.getElementById("quiz-missed");
+
+
+    // =========================
+    // SHUFFLE ARRAY
+    // =========================
+
+    function shuffleArray(array) {
+        return [...array].sort(() => Math.random() - 0.5);
     }
 
 
     // =========================
-    // MARK SCRIPTURE AS STUDIED
+    // GENERATE QUIZ QUESTIONS
     // =========================
 
-    function markStudied(scriptureId) {
-        const studiedScriptures = getStudiedScriptures();
+    function generateQuizQuestions() {
 
-        if (!studiedScriptures.includes(scriptureId)) {
-            studiedScriptures.push(scriptureId);
+        quizQuestions = [];
 
-            localStorage.setItem(
-                "studiedScriptures",
-                JSON.stringify(studiedScriptures)
-            );
-        }
-    }
+        quizPassages.forEach(passage => {
 
-    function unmarkStudied(scriptureId) {
-        const studiedScriptures = getStudiedScriptures().filter(
-            id => id !== scriptureId
-        );
+            const incorrectAnswers = shuffleArray(
+                quizPassages.filter(
+                    otherPassage => otherPassage.id !== passage.id
+                )
+            ).slice(0, 3);
 
-        localStorage.setItem(
-            "studiedScriptures",
-            JSON.stringify(studiedScriptures)
-        );
-    }
+            const options = shuffleArray([
+                passage,
+                ...incorrectAnswers
+            ]);
 
+            quizQuestions.push({
+                question: passage.keyPhrase,
+                correctAnswer: passage.reference,
+                correctId: passage.id,
+                options: options.map(option => ({
+                    reference: option.reference,
+                    id: option.id
+                }))
+            });
 
-    // =========================
-    // CHECK IF SCRIPTURE IS STUDIED
-    // =========================
+        });
 
-    function isStudied(scriptureId) {
-        const studiedScriptures = getStudiedScriptures();
-
-        return studiedScriptures.includes(scriptureId);
+        quizQuestions = shuffleArray(quizQuestions);
     }
 
 
     // =========================
-    // DISPLAY PROGRESS
+    // START QUIZ
     // =========================
 
-    function displayProgress() {
-        if (!progressSummary) return;
+    function startQuiz(passages) {
 
-        const studiedScriptures = getStudiedScriptures();
-
-        const totalScriptures = scripturePassages.length;
-        const studiedCount = studiedScriptures.length;
-
-        const percentage = totalScriptures === 0
-            ? 0
-            : Math.round((studiedCount / totalScriptures) * 100);
-
-        progressSummary.innerHTML = `
-            <h3>${studiedCount} of ${totalScriptures} Scriptures Studied</h3>
-
-            <p>${percentage}% Complete</p>
-
-            <div class="progress-container">
-                <div style="
-                    width: ${percentage}%;
-                    height: 100%;
-                    background: #c9a44c;
-                "></div>
-            </div>
-        `;
-
-        if (studiedCount >= totalScriptures && totalScriptures > 0) {
-            progressSummary.innerHTML +=
-                "<p class=\"completion-message\">You studied the entire collection!</p>";
-        }
-    }
-
-    function resetProgress() {
-        if (!confirm("Reset all studied scripture progress? This cannot be undone.")) {
+        if (!Array.isArray(passages) || passages.length === 0) {
+            if (quizFeedback) {
+                quizFeedback.textContent = "There are no scriptures available for this quiz.";
+            }
             return;
         }
 
-        localStorage.removeItem("studiedScriptures");
-        displayProgress();
+        quizPassages = [...passages];
+
+        currentQuizIndex = 0;
+        quizScore = 0;
+        quizAnswered = false;
+        missedQuestions = [];
+
+        generateQuizQuestions();
+
+        if (quizScreen) {
+            quizScreen.hidden = false;
+        }
+
+        if (studyMenu) {
+            studyMenu.hidden = true;
+        }
+
+        displayQuizQuestion();
     }
 
 
     // =========================
-    // SHOW PROGRESS SCREEN
+    // DISPLAY QUIZ QUESTION
     // =========================
 
-    function showProgressScreen() {
-        displayProgress();
+    function displayQuizQuestion() {
 
-        if (mainMenu) {
-            mainMenu.hidden = true;
+        if (!quizQuestions.length) return;
+
+        const currentQuestion = quizQuestions[currentQuizIndex];
+
+        quizAnswered = false;
+
+        if (quizQuestion) {
+            quizQuestion.textContent =
+                `Which scripture matches this key phrase? "${currentQuestion.question}"`;
         }
 
-        if (progressScreen) {
-            progressScreen.hidden = false;
+        if (quizOptions) {
+            quizOptions.innerHTML = "";
+        }
+
+        if (quizFeedback) {
+            quizFeedback.textContent = "";
+            quizFeedback.className = "";
+        }
+
+        if (quizCounter) {
+            quizCounter.textContent =
+                `Question ${currentQuizIndex + 1} of ${quizQuestions.length}`;
+        }
+
+        if (nextQuizQuestionButton) {
+            nextQuizQuestionButton.hidden = true;
+        }
+
+        currentQuestion.options.forEach(option => {
+
+            const button = document.createElement("button");
+
+            button.textContent = option.reference;
+            button.classList.add("quiz-option");
+
+            button.addEventListener("click", () => {
+                checkQuizAnswer(option, button);
+            });
+
+            quizOptions.appendChild(button);
+
+        });
+    }
+
+
+    // =========================
+    // CHECK QUIZ ANSWER
+    // =========================
+
+    function checkQuizAnswer(selectedOption, selectedButton) {
+
+        if (quizAnswered) return;
+
+        quizAnswered = true;
+
+        const currentQuestion = quizQuestions[currentQuizIndex];
+
+        const optionButtons = quizOptions.querySelectorAll("button");
+
+        optionButtons.forEach(button => {
+            button.disabled = true;
+
+            if (button.textContent === currentQuestion.correctAnswer) {
+                button.classList.add("correct");
+            }
+        });
+
+        if (selectedOption.id === currentQuestion.correctId) {
+
+            quizScore++;
+
+            if (quizFeedback) {
+                quizFeedback.textContent = "Correct! Great job!";
+                quizFeedback.className = "correct-feedback";
+            }
+
+        } else {
+
+            missedQuestions.push(currentQuestion);
+
+            selectedButton.classList.add("incorrect");
+
+            if (quizFeedback) {
+                quizFeedback.textContent =
+                    `Not quite! The correct answer is ${currentQuestion.correctAnswer}.`;
+
+                quizFeedback.className = "incorrect-feedback";
+            }
+
+        }
+
+        if (nextQuizQuestionButton) {
+            nextQuizQuestionButton.hidden = false;
+
+            nextQuizQuestionButton.textContent =
+                currentQuizIndex === quizQuestions.length - 1
+                    ? "See Results"
+                    : "Next Question";
         }
     }
 
 
     // =========================
-    // RETURN TO MAIN MENU
+    // NEXT QUESTION
     // =========================
 
-    function returnToMainMenu() {
-        if (progressScreen) {
-            progressScreen.hidden = true;
+    function nextQuizQuestion() {
+
+        if (!quizAnswered) return;
+
+        currentQuizIndex++;
+
+        if (currentQuizIndex < quizQuestions.length) {
+
+            displayQuizQuestion();
+
+        } else {
+
+            displayQuizResults();
+
+        }
+    }
+
+
+    // =========================
+    // DISPLAY QUIZ RESULTS
+    // =========================
+
+    function displayQuizResults() {
+
+        const percentage = Math.round(
+            (quizScore / quizQuestions.length) * 100
+        );
+
+        if (quizQuestion) {
+            quizQuestion.textContent = "Quiz Complete!";
         }
 
-        if (mainMenu) {
-            mainMenu.hidden = false;
+        if (quizOptions) {
+            quizOptions.innerHTML = `
+                <h2>${quizScore} out of ${quizQuestions.length} correct</h2>
+                <p>${percentage}%</p>
+            `;
+        }
+
+        if (quizMissed) {
+            quizMissed.hidden = missedQuestions.length === 0;
+            quizMissed.innerHTML = missedQuestions.length
+                ? `<h3>Review These Scriptures</h3><ul>${missedQuestions
+                    .map(question => `<li>${question.correctAnswer}</li>`)
+                    .join("")}</ul>`
+                : "";
+        }
+
+        if (quizFeedback) {
+
+            if (percentage === 100) {
+                quizFeedback.textContent =
+                    "Perfect score! You know these scriptures so well!";
+            } else if (percentage >= 80) {
+                quizFeedback.textContent =
+                    "Excellent work! You're doing amazing!";
+            } else if (percentage >= 60) {
+                quizFeedback.textContent =
+                    "Good job! Keep practicing and you'll get there!";
+            } else {
+                quizFeedback.textContent =
+                    "Keep studying! Every time you practice, you'll improve!";
+            }
+
+            quizFeedback.className = "";
+        }
+
+        if (quizCounter) {
+            quizCounter.textContent = "Quiz Finished";
+        }
+
+        if (nextQuizQuestionButton) {
+            nextQuizQuestionButton.hidden = true;
+        }
+    }
+
+
+    // =========================
+    // RETURN TO STUDY MENU
+    // =========================
+
+    function returnToStudyMenu() {
+
+        if (quizScreen) {
+            quizScreen.hidden = true;
+        }
+
+        if (studyMenu) {
+            studyMenu.hidden = false;
         }
     }
 
@@ -153,16 +326,18 @@ document.addEventListener("DOMContentLoaded", () => {
     // BUTTON EVENTS
     // =========================
 
-    if (myProgressButton) {
-        myProgressButton.addEventListener("click", showProgressScreen);
+    if (nextQuizQuestionButton) {
+        nextQuizQuestionButton.addEventListener(
+            "click",
+            nextQuizQuestion
+        );
     }
 
-    if (backFromProgressButton) {
-        backFromProgressButton.addEventListener("click", returnToMainMenu);
-    }
-
-    if (resetProgressButton) {
-        resetProgressButton.addEventListener("click", resetProgress);
+    if (backFromQuizButton) {
+        backFromQuizButton.addEventListener(
+            "click",
+            returnToStudyMenu
+        );
     }
 
 
@@ -170,12 +345,25 @@ document.addEventListener("DOMContentLoaded", () => {
     // SHARE FUNCTIONS
     // =========================
 
-    window.ScriptureProgress = {
-        getStudiedScriptures,
-        markStudied,
-        unmarkStudied,
-        isStudied,
-        displayProgress
+    window.ScriptureQuiz = {
+        startQuiz,
+        generateQuizQuestions,
+        displayQuizQuestion,
+        nextQuizQuestion,
+
+        getScore() {
+            return quizScore;
+        },
+
+        getQuestions() {
+            return quizQuestions;
+        }
     };
 
-});
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initializeQuiz, { once: true });
+} else {
+    initializeQuiz();
+}
