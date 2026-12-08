@@ -221,3 +221,25 @@ footer p {
     background-color: #0B2D57;
     color: white;
 }
+
+/*Games page div holding iframe*/
+.game-frame {
+    border: 2px solid black;
+    margin: 5px;
+    border-radius: 3px;
+}
+
+/*Games page game-switching button formatting overrides from navigation item formatting*/
+nav.game-button-bank {
+    display: block;
+}
+
+nav.game-button-bank ul li {
+    flex: 0 1 auto;
+}
+
+/*Games page iframe formatting*/
+.game-frame iframe {
+    width: 100%;
+    border: none;
+}
