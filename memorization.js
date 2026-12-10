@@ -22,6 +22,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const difficultyButtons = document.querySelectorAll("[data-difficulty]");
 
+    function getScriptureText(passage) {
+        return (passage?.fullText || passage?.keyPhrase || "")
+            .replace(/\\+n/g, "\n");
+    }
+
 
     // =========================
     // STATE
@@ -74,7 +79,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!passage || !memorizationChallenge) return;
 
-        const scripture = passage.fullText || passage.keyPhrase || "";
+        const scripture = getScriptureText(passage);
         const words = scripture.split(/(\s+)/);
 
         hiddenWords = [];
@@ -160,7 +165,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        const scriptureWords = (passage.fullText || passage.keyPhrase || "").split(/(\s+)/);
+        const scriptureWords = getScriptureText(passage).split(/(\s+)/);
 
         const userAnswers = memorizationAnswer.value.trim().split(/\s+/);
 
@@ -221,7 +226,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         if (!confirm("Show the complete answer?")) return;
 
-        memorizationChallenge.textContent = passage.fullText || passage.keyPhrase || "";
+        memorizationChallenge.textContent = getScriptureText(passage);
 
         if (memorizationFeedback) {
             memorizationFeedback.textContent = "Here's the complete scripture.";
@@ -251,7 +256,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         shownHints.push(nextHintIndex);
 
-        const words = (passage.fullText || passage.keyPhrase || "").split(/(\s+)/);
+        const words = getScriptureText(passage).split(/(\s+)/);
 
         const word = words[nextHintIndex];
 
