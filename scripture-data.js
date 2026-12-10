@@ -714,7 +714,7 @@ const additionalScripturePassages = [
         collection,
         reference,
         keyPhrase,
-        fullText: (additionalPassageFullTexts[id] || keyPhrase).replace(/\\n/g, "\n"),
+        fullText: (additionalPassageFullTexts[id] || keyPhrase).replace(/\\+n/g, "\n"),
         doctrinalTopic,
         explanation: additionalPassageExplanations[id] || "This passage is part of the Doctrinal Mastery collection.",
         keyWords: createAdditionalKeyWords(keyPhrase),
