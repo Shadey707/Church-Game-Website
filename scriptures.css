@@ -262,6 +262,10 @@ button:focus-visible {
     margin-top: 18px;
 }
 
+#memorization-challenge {
+    white-space: pre-line;
+}
+
 #memorization-answer {
     display: block;
     width: 100%;
